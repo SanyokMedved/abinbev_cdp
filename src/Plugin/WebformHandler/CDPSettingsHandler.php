@@ -185,28 +185,18 @@ class CDPSettingsHandler extends WebformHandlerBase {
       '#default_value' => $this->configuration['campaign_details']['is_production'] ?? 'dev',
     ];
 
-    $form['campaign_details']['cdp_key_prod'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('CDP API PROD key'),
-      '#description' => $this->t('CDP API Prod key'),
-      '#default_value' => $this->configuration['campaign_details']['cdp_key_prod'] ?? '9648/41e45454b77308046627548e0b4fe2ddbc0893d2',
-      //      '#states' => [
-      //        'visible' => [
-      //          ':input[name="settings[campaign_details][is_production]"]' => ['value' => 'prod'],
-      //        ],
-      //      ],
-    ];
-
     $form['campaign_details']['cdp_key_dev'] = [
       '#type' => 'textfield',
       '#title' => $this->t('CDP API DEV key'),
       '#description' => $this->t('CDP API Dev key'),
       '#default_value' => $this->configuration['campaign_details']['cdp_key_dev'] ?? '10086/9c06ed6fa48e0fb6952ed42773cca1cc1d43684e',
-      //      '#states' => [
-      //        'visible' => [
-      //          ':input[name="settings[campaign_details][is_production]"]' => ['value' => 'dev'],
-      //        ],
-      //      ],
+    ];
+
+    $form['campaign_details']['cdp_key_prod'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('CDP API PROD key'),
+      '#description' => $this->t('CDP API Prod key'),
+      '#default_value' => $this->configuration['campaign_details']['cdp_key_prod'] ?? '9648/41e45454b77308046627548e0b4fe2ddbc0893d2',
     ];
 
     return $this->setSettingsParents($form);
@@ -426,10 +416,10 @@ class CDPSettingsHandler extends WebformHandlerBase {
     }
 
     // check whether the MARKETING-ACTIVATION checkbox is checked, and if it is, then adds it to the purpose array
-    $purposes[] = $values[$purposes_settings['marketing']] ? 'MARKETING-ACTIVATION' : 'MARKETING-ACTIVATION-NOT-GIVEN';
+    $purposes[] = !empty($purposes_settings['marketing']) && !empty($values[$purposes_settings['marketing']]) ? 'MARKETING-ACTIVATION' : 'MARKETING-ACTIVATION-NOT-GIVEN';
 
     //Newsletter checkbox
-    $purposes[] = $values[$purposes_settings['newsletter']] ? 'PERSONALIZATION' : 'PERSONALIZATION-NOT-GIVEN';
+    $purposes[] = (!empty($purposes_settings['newsletter']) && !empty($values[$purposes_settings['newsletter']])) ? 'PERSONALIZATION' : 'PERSONALIZATION-NOT-GIVEN';
 
 
     $country = $campaign_details['dynamical_country'] ?? 'bel';
@@ -452,20 +442,37 @@ class CDPSettingsHandler extends WebformHandlerBase {
       }
     }
 
+    $td_values = [];
+
+    if (!empty($user_settings['name']) && !empty($values[$user_settings['name']])) {
+      $td_values['abi_firstname'] = $values[$user_settings['name']];
+    }
+
+    if (!empty($user_settings['surname']) && !empty($values[$user_settings['surname']])) {
+      $td_values['abi_lastname'] = $values[$user_settings['surname']];
+    }
+
+    if (!empty($user_settings['email']) && !empty($values[$user_settings['email']])) {
+      $td_values['abi_email'] = $values[$user_settings['email']];
+    }
+
+    if (!empty($user_settings['phone']) && !empty($values[$user_settings['phone']])) {
+      $td_values['abi_phone'] = $values[$user_settings['phone']];
+    }
+
+    if (!empty($user_settings['birthday']) && !empty($values[$user_settings['birthday']])) {
+      $td_values['abi_birthday'] = $values[$user_settings['birthday']];
+    }
+
+    $td_values['abi_country'] = $country;
+    $td_values['abi_preferred_language'] = $language;
+    $td_values['purpose_name'] = $purposes;
+    $td_values['abi_interests'] = $campaign_details['interests'];
+    $td_values += $additional_fields;
+
     // runs the __sendTD method with parameters got from the request, it should be changed based on your form fields, country, brand, campaign, form, and whether if it's running in the production environment or not
     $tdstatus = $this->__sendTD(
-      [
-        "abi_firstname" => $values[$user_settings['name']] ?? NULL,
-        "abi_lastname" => $values[$user_settings['surname']] ?? NULL,
-        "abi_email" => !empty($user_settings['email']) && $values[$user_settings['email']] ? $values[$user_settings['email']] : NULL,
-        "abi_phone" => !empty($user_settings['phone']) && $values[$user_settings['phone']] ? $values[$user_settings['phone']] : NULL,
-        "abi_country" => $country,
-        "abi_birthday" => $values[$user_settings['birthday']] ?? NULL,
-        "abi_preferred_language" => $language,
-        "purpose_name" => $purposes,
-        "abi_interests" => $campaign_details['interests'],
-        $additional_fields,
-      ], // form data & purposes
+      $td_values, // form data & purposes
       $country, // country
       $campaign_details['brand'], // brand
       $campaign_details['campaign_name'], // campaign
@@ -585,11 +592,11 @@ class CDPSettingsHandler extends WebformHandlerBase {
       ],
       CURLOPT_POSTFIELDS => json_encode($form_data),
     ];
+
     curl_setopt_array($curl, $curl_opts);
 
     $response = @curl_exec($curl);
     $response_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
     curl_close($curl);
     return $response_code;
   }
