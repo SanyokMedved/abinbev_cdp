@@ -19,7 +19,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   label = @Translation("CDP Settings Handler"),
  *   category = @Translation("CDP Settings"),
  *   description = @Translation("Allows CDP Webform Handler to be used by
- *   differend webform with dynamical settings."), cardinality =
+ *   differenе webform with dynamic settings."), cardinality =
  *   \Drupal\webform\Plugin\WebformHandlerInterface::CARDINALITY_UNLIMITED,
  *   results =
  *   \Drupal\webform\Plugin\WebformHandlerInterface::RESULTS_PROCESSED,
@@ -596,6 +596,8 @@ class CDPSettingsHandler extends WebformHandlerBase {
 
     $response = @curl_exec($curl);
     $response_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    \Drupal::logger('$response_code')->error(print_r($response_code, 1));
+    \Drupal::logger('$curl_opts')->error(print_r($curl_opts, 1));
     curl_close($curl);
     return $response_code;
   }
