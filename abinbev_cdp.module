@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Provides a custom webform handler.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function abinbev_cdp_theme() {
+  return [
+    'webform_handler_cdp_submit_handler_summary' => [
+      'variables' => ['settings' => NULL, 'handler' => []],
+    ],
+  ];
+}

@@ -526,7 +526,6 @@ class CDPSettingsHandler extends WebformHandlerBase {
    * @return mixed
    */
   private function __sendTD($form_data, $country, $brand, $campaign, $form, $unify, $production, $campaign_details) {
-    $td_env = $production ? 'prod' : 'dev';
     $http_protocol = isset($_SERVER['https']) ? 'https://' : 'http://';
 
     $form_data['abi_brand'] = $brand;
