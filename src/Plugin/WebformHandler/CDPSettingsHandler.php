@@ -2,12 +2,8 @@
 
 namespace Drupal\abinbev_cdp\Plugin\WebformHandler;
 
-use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\webform\Entity\Webform;
 use Drupal\webform\Plugin\WebformHandlerBase;
-use Drupal\webform\Utility\WebformArrayHelper;
-use Drupal\webform\WebformInterface;
 use Drupal\webform\WebformSubmissionInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -37,6 +33,12 @@ class CDPSettingsHandler extends WebformHandlerBase {
    */
   protected $typedConfigManager;
 
+  /**
+   * Language manager.
+   *
+   * @var \Drupal\Core\Language\LanguageManagerInterface
+   */
+  protected $languageManager;
 
   /**
    * {@inheritdoc}
@@ -44,9 +46,9 @@ class CDPSettingsHandler extends WebformHandlerBase {
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
     $instance->typedConfigManager = $container->get('config.typed');
+    $instance->languageManager = $container->get('language_manager');
     return $instance;
   }
-
 
   /**
    * {@inheritdoc}
@@ -189,14 +191,14 @@ class CDPSettingsHandler extends WebformHandlerBase {
       '#type' => 'textfield',
       '#title' => $this->t('CDP API DEV key'),
       '#description' => $this->t('CDP API Dev key'),
-      '#default_value' => $this->configuration['campaign_details']['cdp_key_dev'] ?? '10086/9c06ed6fa48e0fb6952ed42773cca1cc1d43684e',
+      '#default_value' => $this->configuration['campaign_details']['cdp_key_dev'] ?? '',
     ];
 
     $form['campaign_details']['cdp_key_prod'] = [
       '#type' => 'textfield',
       '#title' => $this->t('CDP API PROD key'),
       '#description' => $this->t('CDP API Prod key'),
-      '#default_value' => $this->configuration['campaign_details']['cdp_key_prod'] ?? '9648/41e45454b77308046627548e0b4fe2ddbc0893d2',
+      '#default_value' => $this->configuration['campaign_details']['cdp_key_prod'] ?? '',
     ];
 
     return $this->setSettingsParents($form);
@@ -396,7 +398,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
 
     $values = $webform_submission->getData();
 
-    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    $language = $this->languageManager->getCurrentLanguage()->getId();
     if (strpos($language, '-')) {
       $prefixes = explode('-', $language);
       if (!empty($prefixes[1])) {
@@ -467,7 +469,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $td_values['abi_country'] = $country;
     $td_values['abi_preferred_language'] = $language;
     $td_values['purpose_name'] = $purposes;
-    $td_values['abi_interests'] = $campaign_details['interests'];
+    $td_values['abi_interests'] = !empty($campaign_details['interests']) ? $campaign_details['interests'] : NULL;
     $td_values += $additional_fields;
 
     // runs the __sendTD method with parameters got from the request, it should be changed based on your form fields, country, brand, campaign, form, and whether if it's running in the production environment or not
@@ -596,8 +598,6 @@ class CDPSettingsHandler extends WebformHandlerBase {
 
     $response = @curl_exec($curl);
     $response_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    \Drupal::logger('$response_code')->error(print_r($response_code, 1));
-    \Drupal::logger('$curl_opts')->error(print_r($curl_opts, 1));
     curl_close($curl);
     return $response_code;
   }
