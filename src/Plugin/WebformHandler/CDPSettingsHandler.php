@@ -164,7 +164,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $form['campaign_details']['country'] = [
       '#type' => 'select',
       '#title' => $this->t('Country'),
-      '#options' => $this->getCountyList(),
+      '#options' => $this->getCountryList(),
       '#description' => $this->t('Select Country'),
       '#default_value' => $this->configuration['campaign_details']['country'] ?? 'bel',
     ];
@@ -319,7 +319,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
    *
    * @return string[]
    */
-  public function getCountyList() {
+  public function getCountryList() {
     $country_list = [
       "nga" => "Nigeria",
       "zwe" => "Zimbabwe",
@@ -424,7 +424,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $purposes[] = (!empty($purposes_settings['newsletter']) && !empty($values[$purposes_settings['newsletter']])) ? 'PERSONALIZATION' : 'PERSONALIZATION-NOT-GIVEN';
 
 
-    $country = $campaign_details['dynamical_country'] ?? 'bel';
+    $country = $campaign_details['country'] ?? 'bel';
 
     $additional_fields = [];
     if (!empty($user_settings['additional_fields'])) {

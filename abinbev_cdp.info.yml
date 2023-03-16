@@ -1,5 +1,5 @@
 name: 'AbInBev CDP'
 type: module
 description: 'CDP Integration. Supports Multiple Configurations.'
-core_version_requirement: ^8 || ^9 || ^10
+core_version_requirement: ^9 || ^10
 package: 'AbInBev'
