@@ -107,7 +107,6 @@ class CDPSettingsHandler extends WebformHandlerBase {
       '#default_value' => $this->configuration['user_settings']['additional_fields'] ?? '',
     ];
 
-
     $form['purposes'] = [
       '#type' => 'details',
       '#title' => $this->t('Purposes settings'),
@@ -134,7 +133,6 @@ class CDPSettingsHandler extends WebformHandlerBase {
       '#description' => $this->t('Newsletter'),
       '#default_value' => $this->configuration['purposes']['newsletter'] ?? 'newsletter',
     ];
-
 
     $form['campaign_details'] = [
       '#type' => 'details',
@@ -186,8 +184,8 @@ class CDPSettingsHandler extends WebformHandlerBase {
       '#type' => 'radios',
       '#title' => $this->t('Is Production'),
       '#options' => [
-        'dev' => 'DEV',
-        'prod' => 'PROD',
+        'dev' => $this->t('DEV'),
+        'prod' => $this->t('PROD'),
       ],
       '#description' => $this->t('Dev/Prod state'),
       '#default_value' => $this->configuration['campaign_details']['is_production'] ?? 'dev',
@@ -289,7 +287,6 @@ class CDPSettingsHandler extends WebformHandlerBase {
     return $definition['mapping']['settings']['mapping'];
   }
 
-
   /**
    * Get webform submission's overridden settings.
    *
@@ -324,6 +321,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
    * Get country list.
    *
    * @return string[]
+   *   An String array will return list of countries.
    */
   public function getCountryList() {
     $country_list = [
@@ -415,23 +413,25 @@ class CDPSettingsHandler extends WebformHandlerBase {
       }
     }
 
-    // define variable that will be used to tell the __sendTD method if it should send to the production database
+    // Define variable that will be used to tell the __sendTD method
+    // if it should send to the production database.
     $is_production = $campaign_details['is_production'] == 'prod' ?? FALSE;
 
-    // define the purpose variable as an empty array
+    // Define the purpose variable as an empty array.
     $purposes = [];
 
-    // check whether the TC-PP checkbox is checked, and if it is, then adds it to the purpose array - informed
+    // Check whether the TC-PP checkbox is checked, and if it is,
+    // then add it to the purpose array - informed.
     if ($values[$purposes_settings['tcpp']]) {
       $purposes[] = 'TC-PP';
     }
 
-    // check whether the MARKETING-ACTIVATION checkbox is checked, and if it is, then adds it to the purpose array
+    // Check whether the MARKETING-ACTIVATION checkbox is checked,
+    // and if it is, then adds it to the purpose array.
     $purposes[] = !empty($purposes_settings['marketing']) && !empty($values[$purposes_settings['marketing']]) ? 'MARKETING-ACTIVATION' : 'MARKETING-ACTIVATION-NOT-GIVEN';
 
-    //Newsletter checkbox
+    // Newsletter checkbox.
     $purposes[] = (!empty($purposes_settings['newsletter']) && !empty($values[$purposes_settings['newsletter']])) ? 'PERSONALIZATION' : 'PERSONALIZATION-NOT-GIVEN';
-
 
     $country = $campaign_details['country'] ?? 'bel';
 
@@ -479,14 +479,16 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $td_values['abi_interests'] = !empty($campaign_details['interests']) ? $campaign_details['interests'] : NULL;
     $td_values += $additional_fields;
 
-    // runs the __sendTD method with parameters got from the request, it should be changed based on your form fields, country, brand, campaign, form, and whether if it's running in the production environment or not
-    $tdstatus = $this->__sendTD(
-      $td_values, // form data & purposes
-      $country, // country
-      $campaign_details['brand'], // brand
-      $campaign_details['campaign_name'], // campaign
-      $campaign_details['form_id'], // form
-      TRUE, // unify
+    // Runs the __sendTD method with parameters got from the request,
+    // it should be changed based on your form fields, country, brand, campaign,
+    // form, and whether if it's running in the production environment or not.
+    $this->__sendTD(
+      $td_values,
+      $country,
+      $campaign_details['brand'],
+      $campaign_details['campaign_name'],
+      $campaign_details['form_id'],
+      TRUE,
       $is_production,
       $campaign_details
     );
@@ -496,8 +498,11 @@ class CDPSettingsHandler extends WebformHandlerBase {
    * Custom webform validate handler.
    *
    * @param array $form
-   * @param FormStateInterface $form_state
-   * @param WebformSubmissionInterface $webform_submission
+   *   The form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param \Drupal\webform\WebformSubmissionInterface $webform_submission
+   *   The webformsubmission to get the data of subimmited webforms.
    *
    * @throws \Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException
    * @throws \Drupal\Component\Plugin\Exception\PluginNotFoundException
@@ -516,7 +521,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $interval = $date1->diff($date2);
 
     if ($interval->y < 18) {
-      $form_state->setErrorByName($values[$birthday], t('You must to be  18 years old at least.'));
+      $form_state->setErrorByName($values[$birthday], $this->t('You must to be  18 years old at least.'));
     }
 
   }
@@ -524,17 +529,27 @@ class CDPSettingsHandler extends WebformHandlerBase {
   /**
    * Send to CDP.
    *
-   * @param $form_data
-   * @param $country
-   * @param $brand
-   * @param $campaign
-   * @param $form
-   * @param $unify
-   * @param $production
+   * @param string $form_data
+   *   The Form Data.
+   * @param string $country
+   *   The Country.
+   * @param string $brand
+   *   The brand.
+   * @param string $campaign
+   *   The campaign.
+   * @param array $form
+   *   The Form.
+   * @param string $unify
+   *   The unify.
+   * @param string $production
+   *   The production.
+   * @param string $campaign_details
+   *   The campaign details.
    *
-   * @return mixed
+   * @return array
+   *   Return response_code
    */
-  private function __sendTD($form_data, $country, $brand, $campaign, $form, $unify, $production, $campaign_details) {
+  private function __sendTD($form_data, $country, $brand, $campaign, array $form, $unify, $production, $campaign_details) {
     $http_protocol = isset($_SERVER['https']) ? 'https://' : 'http://';
 
     $form_data['abi_brand'] = $brand;
