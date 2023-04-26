@@ -86,12 +86,18 @@ class CDPSettingsHandler extends WebformHandlerBase {
       '#default_value' => $this->configuration['user_settings']['phone'] ?? 'phone',
     ];
 
-
     $form['user_settings']['birthday'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Webform birthday Field'),
       '#description' => $this->t('Machine name of field for birthday.'),
       '#default_value' => $this->configuration['user_settings']['birthday'] ?? 'birthday',
+    ];
+
+    $form['user_settings']['language'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Webform Language'),
+      '#description' => $this->t('Language code. ex. en, fr, it'),
+      '#default_value' => $this->configuration['user_settings']['language'] ?? 'language',
     ];
 
     $form['user_settings']['additional_fields'] = [
@@ -395,10 +401,13 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $user_settings = $this->configuration['user_settings'];
     $purposes_settings = $this->configuration['purposes'];
     $campaign_details = $this->configuration['campaign_details'];
-
     $values = $webform_submission->getData();
 
-    $language = $this->languageManager->getCurrentLanguage()->getId();
+    $language = $values[$user_settings['language']];
+
+    if (empty($language)) {
+      $language = $this->languageManager->getCurrentLanguage()->getId();
+    }
     if (strpos($language, '-')) {
       $prefixes = explode('-', $language);
       if (!empty($prefixes[1])) {
@@ -429,15 +438,13 @@ class CDPSettingsHandler extends WebformHandlerBase {
     $additional_fields = [];
     if (!empty($user_settings['additional_fields'])) {
 
-      $rows = explode(PHP_EOL, $user_settings['additional_fields']);
+      $rows = explode(PHP_EOL, trim($user_settings['additional_fields']));
       if (!empty($rows)) {
         foreach ($rows as $row) {
-          $fields = explode('|', $row);
+          $fields = explode('|', trim($row));
           if (!empty($fields)) {
-            foreach ($fields as $cdp_key => $form_key) {
-              if (isset($values[$form_key])) {
-                $additional_fields[$cdp_key] = $values[$form_key];
-              }
+            if (isset($values[$fields[1]])) {
+              $additional_fields[$fields[0]] = $values[$fields[1]];
             }
           }
         }
