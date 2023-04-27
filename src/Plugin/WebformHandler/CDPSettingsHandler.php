@@ -537,7 +537,7 @@ class CDPSettingsHandler extends WebformHandlerBase {
    *   The brand.
    * @param string $campaign
    *   The campaign.
-   * @param array $form
+   * @param string $form
    *   The Form.
    * @param string $unify
    *   The unify.
@@ -546,10 +546,9 @@ class CDPSettingsHandler extends WebformHandlerBase {
    * @param string $campaign_details
    *   The campaign details.
    *
-   * @return array
-   *   Return response_code
+   * @return mixed
    */
-  private function __sendTD($form_data, $country, $brand, $campaign, array $form, $unify, $production, $campaign_details) {
+  private function __sendTD($form_data, $country, $brand, $campaign, $form, $unify, $production, $campaign_details) {
     $http_protocol = isset($_SERVER['https']) ? 'https://' : 'http://';
 
     $form_data['abi_brand'] = $brand;
