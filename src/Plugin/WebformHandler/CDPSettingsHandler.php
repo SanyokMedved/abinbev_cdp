@@ -515,8 +515,8 @@ class CDPSettingsHandler extends WebformHandlerBase {
     if (empty($birthday) || empty($values[$birthday])) {
       return;
     }
-    $date1 = new \DateTime();
-    $date1 = $date1::createFromFormat('Y-m-d', $values[$birthday]);
+    $date1 = new \DateTime($values[$birthday]);
+    //$date1 = $date1::createFromFormat('Y-m-d', $values[$birthday]);
     $date2 = new \DateTime();
     $interval = $date1->diff($date2);
 
